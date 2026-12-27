@@ -69,11 +69,12 @@ class Parser:
         return operands[0] if len(operands) == 1 else {"operator": "AND", "operands": operands}
 
     def parse_with(self) -> dict[str, Any]:
+        parenthesized = self.peek() == "("
         primary = self.parse_primary()
         if self.peek() == "WITH":
             self.take()
-            if "id" not in primary:
-                raise ValueError("WITH must follow a single license identifier")
+            if parenthesized or "id" not in primary:
+                raise ValueError("WITH must follow a single license identifier without parentheses")
             exception = self.take()
             if exception in OPERATORS or exception in {"(", ")"}:
                 raise ValueError("WITH requires an exception identifier")

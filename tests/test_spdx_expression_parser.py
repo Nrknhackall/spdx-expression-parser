@@ -25,6 +25,11 @@ class SpdxExpressionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "single license"):
             parse_expression("(MIT OR Apache-2.0) WITH Exception")
 
+    def test_with_rejects_parenthesized_single_license(self):
+        for expression in ("(MIT) WITH Classpath-exception-2.0", "((MIT)) WITH Classpath-exception-2.0"):
+            with self.subTest(expression=expression), self.assertRaisesRegex(ValueError, "without parentheses"):
+                parse_expression(expression)
+
     def test_invalid_syntax(self):
         for expression in ("", "MIT AND", "MIT OR )", "MIT/Apache"):
             with self.subTest(expression=expression), self.assertRaises(ValueError):
