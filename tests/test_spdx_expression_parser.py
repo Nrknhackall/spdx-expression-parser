@@ -21,6 +21,19 @@ class SpdxExpressionTests(unittest.TestCase):
         result = parse_expression("GPL-2.0-only WITH Classpath-exception-2.0")
         self.assertEqual(result, {"license": "GPL-2.0-only", "exception": "Classpath-exception-2.0"})
 
+    def test_lowercase_operators(self):
+        result = parse_expression("MIT or Apache-2.0 and BSD-3-Clause")
+        self.assertEqual(result["operator"], "OR")
+        self.assertEqual(result["operands"][1]["operator"], "AND")
+        self.assertEqual(
+            parse_expression("GPL-2.0-only with Classpath-exception-2.0"),
+            {"license": "GPL-2.0-only", "exception": "Classpath-exception-2.0"},
+        )
+
+    def test_mixed_case_operators_are_not_reserved_spellings(self):
+        with self.assertRaises(ValueError):
+            parse_expression("MIT And Apache-2.0")
+
     def test_with_requires_single_license(self):
         with self.assertRaisesRegex(ValueError, "single license"):
             parse_expression("(MIT OR Apache-2.0) WITH Exception")

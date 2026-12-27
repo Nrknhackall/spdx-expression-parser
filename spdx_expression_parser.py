@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9.+:-]*")
-OPERATORS = {"AND", "OR", "WITH"}
+OPERATORS = {"AND", "OR", "WITH", "and", "or", "with"}
 
 
 def tokenize(expression: str) -> list[str]:
@@ -56,14 +56,14 @@ class Parser:
 
     def parse_or(self) -> dict[str, Any]:
         operands = [self.parse_and()]
-        while self.peek() == "OR":
+        while self.peek() in {"OR", "or"}:
             self.take()
             operands.append(self.parse_and())
         return operands[0] if len(operands) == 1 else {"operator": "OR", "operands": operands}
 
     def parse_and(self) -> dict[str, Any]:
         operands = [self.parse_with()]
-        while self.peek() == "AND":
+        while self.peek() in {"AND", "and"}:
             self.take()
             operands.append(self.parse_with())
         return operands[0] if len(operands) == 1 else {"operator": "AND", "operands": operands}
@@ -71,7 +71,7 @@ class Parser:
     def parse_with(self) -> dict[str, Any]:
         parenthesized = self.peek() == "("
         primary = self.parse_primary()
-        if self.peek() == "WITH":
+        if self.peek() in {"WITH", "with"}:
             self.take()
             if parenthesized or "id" not in primary:
                 raise ValueError("WITH must follow a single license identifier without parentheses")
