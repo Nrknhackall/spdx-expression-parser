@@ -48,6 +48,11 @@ class SpdxExpressionTests(unittest.TestCase):
             with self.subTest(expression=expression), self.assertRaises(ValueError):
                 parse_expression(expression)
 
+    def test_excessive_parenthesis_nesting_is_a_syntax_error(self):
+        expression = "(" * 1500 + "MIT" + ")" * 1500
+        with self.assertRaisesRegex(ValueError, "nesting exceeds"):
+            parse_expression(expression)
+
 
 if __name__ == "__main__":
     unittest.main()

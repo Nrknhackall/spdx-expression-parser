@@ -97,7 +97,10 @@ class Parser:
 
 
 def parse_expression(expression: str) -> dict[str, Any]:
-    return Parser(tokenize(expression)).parse()
+    try:
+        return Parser(tokenize(expression)).parse()
+    except RecursionError as exc:
+        raise ValueError("expression nesting exceeds the parser limit") from exc
 
 
 def main(argv: list[str] | None = None) -> int:
